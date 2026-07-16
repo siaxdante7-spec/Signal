@@ -1,0 +1,67 @@
+/**
+ * Determines the Buy/Sell signal and order type based on Live Price vs Target Entry.
+ * @param {number} livePrice - The current market price of the asset (e.g., Gold).
+ * @param {number} targetEntry - The price at which you want to enter.
+ * @param {string} mode - 'breakout' (trend following) or 'pullback' (mean reversion).
+ */
+function generateOrderSignal(livePrice, targetEntry, mode = 'breakout') {
+    let direction = "";
+    let orderType = "";
+    let description = "";
+
+    if (targetEntry === livePrice) {
+        return {
+            direction: "MARKET",
+            orderType: "MARKET ORDER",
+            description: `Target entry is exactly at the live price of $${livePrice}. Execute immediate Market Order.`
+        };
+    }
+
+    if (mode === 'breakout') {
+        // Breakout Strategy: Buy on upward momentum, Sell on downward momentum
+        if (targetEntry > livePrice) {
+            direction = "BUY";
+            orderType = "BUY STOP";
+            description = `Live price ($${livePrice}) is below target. Placing a BUY STOP at $${targetEntry} to catch upward breakout momentum.`;
+        } else {
+            direction = "SELL";
+            orderType = "SELL STOP";
+            description = `Live price ($${livePrice}) is above target. Placing a SELL STOP at $${targetEntry} to catch downward breakdown momentum.`;
+        }
+    } else if (mode === 'pullback') {
+        // Pullback Strategy: Buy the dip, Sell the rip
+        if (targetEntry < livePrice) {
+            direction = "BUY";
+            orderType = "BUY LIMIT";
+            description = `Live price ($${livePrice}) is above target. Placing a BUY LIMIT at $${targetEntry} to buy the dip at support.`;
+        } else {
+            direction = "SELL";
+            orderType = "SELL LIMIT";
+            description = `Live price ($${livePrice}) is below target. Placing a SELL LIMIT at $${targetEntry} to short the rally at resistance.`;
+        }
+    }
+
+    return {
+        direction,
+        orderType,
+        description,
+        targetEntry,
+        livePrice
+    };
+}
+
+// ==================== EXAMPLE USAGE ====================
+
+// Suppose Live Gold Price is currently $4,015.00
+const liveGoldPrice = 4015.00; 
+const userTarget = 4050.00; // User wants to enter at $4,050.00
+
+console.log("--- BREAKOUT MODE ---");
+const breakoutSignal = generateOrderSignal(liveGoldPrice, userTarget, 'breakout');
+console.log(`Action: ${breakoutSignal.direction} (${breakoutSignal.orderType})`);
+console.log(`Note: ${breakoutSignal.description}\n`);
+
+console.log("--- PULLBACK MODE ---");
+const pullbackSignal = generateOrderSignal(liveGoldPrice, userTarget, 'pullback');
+console.log(`Action: ${pullbackSignal.direction} (${pullbackSignal.orderType})`);
+console.log(`Note: ${pullbackSignal.description}`);

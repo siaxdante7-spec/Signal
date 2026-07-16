@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milo Signal Portal - Live XAUUSD & Trading Bot</title>
+  <style>
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0b0e11;
+      color: #eaecef;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Main Container - Responsive Grid */
+    .app-container {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 992px) {
+      .app-container {
+        flex-direction: row;
+      }
+    }
+
+    /* Left Side: Visual Chart Background Preview */
+    .chart-preview-side {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: linear-gradient(to right, rgba(11, 14, 17, 0.2), #0b0e11), 
+                        url('https://images.unsplash.com/photo-1642390061910-0f7122bef1ed?auto=format&fit=crop&w=1200&q=80');
+      background-size: cover;
+      background-position: center left;
+      z-index: 1;
+    }
+
+    @media (min-width: 992px) {
+      .chart-preview-side {
+        position: relative;
+        flex: 1;
+        height: 100vh;
+        background-image: linear-gradient(to right, rgba(11, 14, 17, 0) 60%, #0b0e11 95%), 
+                          url('https://images.unsplash.com/photo-1642390061910-0f7122bef1ed?auto=format&fit=crop&w=1200&q=80');
+      }
+    }
+
+    /* Right Side: Form Container */
+    .form-side {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 20px;
+      background-color: rgba(11, 14, 17, 0.85);
+      backdrop-filter: blur(10px);
+    }
+
+    @media (min-width: 992px) {
+      .form-side {
+        width: 460px;
+        min-width: 460px;
+        background-color: #0b0e11;
+        backdrop-filter: none;
+        padding: 40px;
+      }
+    }
+
+    .form-wrapper {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Brand Header Logo */
+    .brand-logo-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .brand-logo-area svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .brand-logo-area h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-logo-area span {
+      color: #58bd7d;
+    }
+
+    .tagline {
+      color: #848e9c;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    /* Welcome Banner */
+    .welcome-text h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .welcome-text p {
+      font-size: 14px;
+      color: #848e9c;
+      margin-bottom: 24px;
+    }
+
+    .welcome-text p a {
+      color: #58bd7d;
+      text-decoration: none;
+    }
+
+    /* Input Styling */
+    .input-box-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-box-group input {
+      width: 100%;
+      padding: 16px 16px 16px 48px;
+      background-color: #181a20;
+      border: 1px solid #2b2f36;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-box-group input:focus {
+      border-color: #58bd7d;
+      box-shadow: 0 0 0 2px rgba(88, 189, 125, 0.15);
+    }
+
+    .input-field-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #848e9c;
+    }
+
+    .password-toggle-eye {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+      color: #848e9c;
+    }
+
+    .form-utilities {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .form-utilities label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #848e9c;
+      cursor: pointer;
+    }
+
+    .form-utilities input[type="checkbox"] {
+      accent-color: #58bd7d;
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-utilities a {
+      color: #58bd7d;
+      text-decoration: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #58bd7d, #47a86c);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover { opacity: 0.95; }
+
+    .footer-signup {
+      text-align: center;
+      color: #848e9c;
+      font-size: 14px;
+      margin-top: 24px;
+    }
+
+    .footer-signup a {
+      color: #58bd7d;
+      text-decoration: none;
+    }
+
+    .demo-helper-box {
+      margin-top: 25px;
+      border: 1px dashed rgba(88, 189, 125, 0.3);
+      background-color: rgba(88, 189, 125, 0.03);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .code-badge {
+      color: #58bd7d;
+      background: rgba(255,255,255,0.05);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .error-msg {
+      color: #f6465d;
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* ==================================== */
+    /* LIVE TRADING DASHBOARD VIEW     */
+    /* ==================================== */
+    #dashboard-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #0b0e11;
+      display: flex;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Dashboard Header */
+    .panel-header {
+      height: 64px;
+      background-color: #12161a;
+      border-bottom: 1px solid #2b2f36;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .panel-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .btn-logout {
+      background-color: #21262d;
+      border: 1px solid #30363d;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover { background-color: #30363d; }
+  </style>
+</head>
+<body>
+
+  <div id="dashboard-view" class="hidden">
+    <div class="panel-header">
+      <div class="panel-logo">📈 Milo Dashboard (Access Granted)</div>
+      <button class="btn-logout" onclick="window.location.reload()">Log Out</button>
+    </div>
+    <div style="padding: 40px; text-align: center;">
+      <h2>Welcome to the Portal</h2>
+      <p style="color: #848e9c; margin-top: 10px;">Your automated workspace interface has successfully unlocked.</p>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <div class="chart-preview-side"></div>
+
+    <div class="form-side">
+      <div class="form-wrapper">
+        <div class="brand-logo-area">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <h1>Milo<span>Signal</span></h1>
+        </div>
+        <p class="tagline">Live XAUUSD signals & automated algorithm engines.</p>
+
+        <div class="welcome-text">
+          <h2>Welcome back</h2>
+          <p>Don't have an account? <a href="#">Create free</a></p>
+        </div>
+
+        <form id="loginForm">
+          <div class="input-box-group">
+            <span class="input-field-icon">👤</span>
+            <input type="text" id="username" placeholder="Username (use: admin)" required>
+          </div>
+          
+          <div class="input-box-group">
+            <span class="input-field-icon">🔒</span>
+            <input type="password" id="password" placeholder="Unlock Code (use: 1234)" required>
+          </div>
+
+          <div class="form-utilities">
+            <label>
+              <input type="checkbox"> Remember me
+            </label>
+            <a href="#">Forgot password?</a>
+          </div>
+
+          <button class="btn-submit" type="submit">Unlock System Dashboard</button>
+          <div id="errorMsg" class="error-msg"></div>
+        </form>
+
+        <div class="demo-helper-box">
+          <p>🚀 <strong>Demo Mode Credentials:</strong><br>Username: <span class="code-badge">admin</span><br>Code: <span class="code-badge">1234</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault(); // Stop standard form reload
+      
+      const user = document.getElementById('username').value;
+      const pass = document.getElementById('password').value;
+      const errorDiv = document.getElementById('errorMsg');
+
+      if (user === 'admin' && pass === '1234') {
+        errorDiv.textContent = ""; // Clear errors
+        // Remove the hidden class to reveal the dashboard view pane
+        document.getElementById('dashboard-view').classList.remove('hidden');
+      } else {
+        errorDiv.textContent = "❌ Invalid Username or Unlock Code! Use admin / 1234";
+      }
+    });
+  </script>
+
+</body>
+</html>
